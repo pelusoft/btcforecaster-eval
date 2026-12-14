@@ -2,7 +2,7 @@
 
 How [BtcForecaster](https://btcforecaster.com) scores its Bitcoin forecasts, as code you can run.
 
-BtcForecaster is a free website that shows how far the Bitcoin price is likely to move in the next 1, 4 and 24 hours, as a 50% range and a 90% range, refreshed every 5 minutes. It doesn't try to say whether the price will go up or down. Every forecast is scored in public against what the price actually did, misses included.
+BtcForecaster is a free website that shows how far the Bitcoin price is likely to move in the next 1 and 4 hours, as a 50% range and a 90% range, refreshed every 5 minutes. It doesn't try to say whether the price will go up or down. Every forecast is scored in public against what the price actually did, misses included.
 
 **This repository exists so anyone can check exactly how the forecasts are scored.** It holds the scoring code the site uses, the statistical tools used to decide whether a new model is really better, and the simple baseline model as a worked example. A test checks that this code reproduces the site's own numbers on a sample of its forecasts.
 
@@ -118,6 +118,17 @@ Each was tested the same way and left out. The full study of one of them is in [
 - Live forecasts and track record: [btcforecaster.com](https://btcforecaster.com) and the [track record page](https://btcforecaster.com/track-record)
 - Free public API, no key needed: [btcforecaster.com/developers](https://btcforecaster.com/developers) (base URL `https://btcforecaster.com/api/v1`)
 - How the forecasts are made: [btcforecaster.com/how-it-works](https://btcforecaster.com/how-it-works)
+
+### API change, 15 December 2026: 12h and 24h retired
+
+BtcForecaster stopped forecasting 12 and 24 hours ahead on 15 December 2026 at 00:00 UTC, to focus on short-horizon trading, where the forecasts are best calibrated and have the most evidence. The API stays v1 (no field was renamed or removed):
+
+- `GET /api/v1/forecast` returns 1h and 4h only. `?horizon=12h` or `24h` returns `410` with code `horizon_retired`; so does `GET /api/v1/touch` for those horizons. A client that expected four entries in `/forecast` now gets two.
+- `GET /api/v1/forecasts?horizon=12h|24h` still serves every live 12h and 24h forecast with its outcome, so past results can still be checked with this repository's scoring.
+- `GET /api/v1/live-stats` still lists the 12h and 24h records, marked `"status": "retired"`. The shadow model `v3-har-cal90` was retired too: it is listed in `retiredReleases` and no longer in `shadowReleases`.
+- The touch scorecard's `beta` flag now depends on 30 days of the 4h record instead of the 24h one.
+
+The final 12h and 24h record, and the results of both v3 tests, are on the [archive page](https://btcforecaster.com/how-it-works/archive-12h-24h). The overlap and margin maths in this repository is unchanged; the 24h examples above still describe how those forecasts were scored.
 
 ## Not financial advice
 
